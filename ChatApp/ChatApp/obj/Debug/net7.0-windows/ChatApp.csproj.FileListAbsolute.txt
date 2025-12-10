@@ -1,0 +1,4 @@
+c:\Users\alexr\Desktop\TDDD49\tddd49\ChatApp\ChatApp\obj\Debug\net7.0-windows\MainWindow.g.cs
+c:\Users\alexr\Desktop\TDDD49\tddd49\ChatApp\ChatApp\obj\Debug\net7.0-windows\App.g.cs
+c:\Users\alexr\Desktop\TDDD49\tddd49\ChatApp\ChatApp\obj\Debug\net7.0-windows\ChatApp_MarkupCompile.cache
+c:\Users\alexr\Desktop\TDDD49\tddd49\ChatApp\ChatApp\obj\Debug\net7.0-windows\ChatApp_MarkupCompile.lref
