@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 
 namespace ChatApp.Model
 {
-    /// <summary>
-    /// Ansvarar för att spara och läsa konversationer lokalt som JSON (Labb 3).
-    /// </summary>
+    /// Ansvarar för att spara och läsa konversationer lokalt som JSON
     public sealed class ConversationStore
     {
         private const int SaveRetryCount = 3;

@@ -23,11 +23,10 @@ namespace ChatApp.ViewModel
     public class MainViewModel : INotifyPropertyChanged
     {
 
-        private readonly ConnectionClient _client = new();
+        private readonly NetworkService _network = new();
         private readonly ConversationStore _conversationStore = new();
 
         public ICommand SendInviteCommand { get; }
-        private readonly ConnectionListener _listener = new();
         private CancellationTokenSource? _listenCts;
 
         public TcpClient? _pendingClient;
@@ -154,6 +153,8 @@ namespace ChatApp.ViewModel
 
         public MainViewModel()
         {
+            _network.InviteReceived += OnInviteReceived;
+
             StartListeningCommand = new RelayCommand(_ => StartListening(), _ => _listenCts == null);
             AcceptInviteCommand = new RelayCommand(async _ => await AcceptInviteAsync(), _ => _pendingClient != null);
             RejectInviteCommand = new RelayCommand(async _ => await RejectInviteAsync(), _ => _pendingClient != null);
@@ -179,9 +180,14 @@ namespace ChatApp.ViewModel
             try
             {
                 _listenCts = new CancellationTokenSource();
-                _listener.InviteReceived += OnInviteReceived;
-                _listener.Start(ListenPort, _listenCts.Token);
+                _network.StartListening(ListenPort, _listenCts.Token);
                 Status = $"Listening on {ListenPort}";
+            }
+            catch (ChatAppException ex)
+            {
+                Status = ex.Message;
+                _listenCts?.Cancel();
+                _listenCts = null;
             }
             catch (Exception ex)
             {
@@ -269,7 +275,7 @@ namespace ChatApp.ViewModel
                 Status = $"Connecting to {TargetIP}:{TargetPort}...";
                 OnPropertyChanged(nameof(Status));
 
-                var (resp, client) = await _client.SendInviteAsync(TargetIP, TargetPort, MyName, TimeSpan.FromSeconds(30));
+                var (resp, client) = await _network.SendInviteAsync(TargetIP, TargetPort, MyName, TimeSpan.FromSeconds(30));
 
                 if (resp.Accepted && client != null)
                 {
@@ -295,14 +301,9 @@ namespace ChatApp.ViewModel
                     OnPropertyChanged(nameof(Status));
                 }
             }
-            catch (SocketException)
+            catch (ChatAppException ex)
             {
-                Status = "No one is listening on that IP/port.";
-                OnPropertyChanged(nameof(Status));
-            }
-            catch (OperationCanceledException)
-            {
-                Status = "Invite timed out.";
+                Status = ex.Message;
                 OnPropertyChanged(nameof(Status));
             }
             catch (Exception ex)
@@ -551,7 +552,7 @@ namespace ChatApp.ViewModel
                 }
             }
 
-            _listener.Stop();
+            _network.StopListening();
             CommandManager.InvalidateRequerySuggested();
         }
 

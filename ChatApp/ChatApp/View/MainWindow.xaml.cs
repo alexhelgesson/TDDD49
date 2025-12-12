@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Media;
 using System.Threading.Tasks;
 using System.Windows;
+using ChatApp.Model;
 using ChatApp.ViewModel;
 
 namespace ChatApp.View
@@ -20,7 +21,7 @@ namespace ChatApp.View
             }
         }
 
-        private async void Window_Closing(object? sender, CancelEventArgs e)
+        private async void Window_Closing(object? sender, CancelEventArgs e, ChatAppException ex)
         {
             if (DataContext is MainViewModel vm)
             {
@@ -30,14 +31,14 @@ namespace ChatApp.View
                 }
                 catch
                 {
-                    // Swallow exceptions to allow closing; errors are handled inside VM.
+                    throw ex;
                 }
             }
         }
 
         private async void OnBuzzReceived()
         {
-            // Enkel "skaka fönster"-animation + systemljud.
+            // Enkel "Buzz"-animation + systemljud.
             var originalLeft = Left;
             var originalTop = Top;
             var rand = new Random();

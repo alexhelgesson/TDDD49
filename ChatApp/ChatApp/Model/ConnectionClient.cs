@@ -60,10 +60,25 @@ namespace ChatApp.Model
 
                 return (resp, client);
             }
-            catch (Exception)
+            catch (OperationCanceledException ex)
             {
                 client.Close();
-                throw;
+                throw new ChatAppException("Invite timed out.", ex);
+            }
+            catch (SocketException ex)
+            {
+                client.Close();
+                throw new ChatAppException("Unable to reach peer.", ex);
+            }
+            catch (FormatException ex)
+            {
+                client.Close();
+                throw new ChatAppException("Invalid IP address format.", ex);
+            }
+            catch (Exception ex)
+            {
+                client.Close();
+                throw new ChatAppException("Failed to send invite.", ex);
             }
         }
     }

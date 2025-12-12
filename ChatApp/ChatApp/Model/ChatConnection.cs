@@ -9,10 +9,7 @@ using System.Diagnostics;
 
 namespace ChatApp.Model
 {
-    /// <summary>
     /// Håller i en etablerad TCP-anslutning efter att inbjudan accepterats.
-    /// I labb 2 ansvarar den för att skicka/ta emot textmeddelanden som JSON.
-    /// </summary>
     public sealed class ChatConnection : IDisposable
     {
         private readonly TcpClient _client;
@@ -35,9 +32,7 @@ namespace ChatApp.Model
             };
         }
 
-        /// <summary>
         /// Skickar ett textmeddelande till den andra klienten.
-        /// </summary>
         public async Task SendMessageAsync(ChatMessage message, CancellationToken ct)
         {
             if (message is null) throw new ArgumentNullException(nameof(message));
@@ -48,9 +43,7 @@ namespace ChatApp.Model
             await _writer.WriteLineAsync(json);
         }
 
-        /// <summary>
-        /// Skickar ett "buzz"-meddelande till den andra klienten (Labb 4).
-        /// </summary>
+        /// Skickar ett "buzz"-meddelande till den andra klienten
         public async Task SendBuzzAsync(CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
@@ -60,12 +53,8 @@ namespace ChatApp.Model
             await _writer.WriteLineAsync(json);
         }
 
-        /// <summary>
+
         /// Läser kontinuerligt från anslutningen tills peer kopplar ner eller token avbryts.
-        /// Textmeddelanden vidarebefordras via <paramref name="onMessage" /> och
-        /// "buzz"-signaler vidarebefordras via <paramref name="onBuzz" />.
-        /// När anslutningen bryts anropas <paramref name="onDisconnected" />.
-        /// </summary>
         public async Task RunReceiveLoopAsync(Action<ChatMessage> onMessage, Action onBuzz, Action onDisconnected, CancellationToken ct)
         {
             if (onMessage is null) throw new ArgumentNullException(nameof(onMessage));
@@ -123,19 +112,17 @@ namespace ChatApp.Model
                         }
                         else
                         {
-                            // Okänd typ – ignorera.
+                            
                             continue;
                         }
                     }
                     catch (JsonException ex)
                     {
                         Debug.WriteLine($"Invalid JSON payload ignored: {ex}");
-                        // Felaktigt JSON-paket – ignorera men låt anslutningen leva.
                     }
                     catch (Exception ex)
                     {
                         Debug.WriteLine($"Unexpected error while parsing incoming payload: {ex}");
-                        // Unknown error while parsing; keep the connection alive.
                     }
                 }
             }
